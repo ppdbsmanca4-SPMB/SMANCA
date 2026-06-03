@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistem Daftar Ulang SPMB 2026 - SMA Negeri 4 Mataram - Dinas Dikpora Provinsi NTB">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.sheetjs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https:;">
+  <title>SPMB 2026 — Daftar Ulang SMAN 4 Mataram</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- ========== LOGIN SCREEN ========== -->
+  <div class="login-screen" id="loginScreen">
+    <!-- Floating Particles -->
+    <div class="particle" style="left:5%;width:3px;height:3px;animation-duration:12s;animation-delay:0s"></div>
+    <div class="particle" style="left:15%;width:5px;height:5px;animation-duration:10s;animation-delay:1s"></div>
+    <div class="particle" style="left:25%;width:3px;height:3px;animation-duration:14s;animation-delay:2s"></div>
+    <div class="particle" style="left:35%;width:4px;height:4px;animation-duration:11s;animation-delay:0.5s"></div>
+    <div class="particle" style="left:45%;width:3px;height:3px;animation-duration:13s;animation-delay:3s"></div>
+    <div class="particle" style="left:55%;width:5px;height:5px;animation-duration:9s;animation-delay:1.5s"></div>
+    <div class="particle" style="left:65%;width:3px;height:3px;animation-duration:15s;animation-delay:4s"></div>
+    <div class="particle" style="left:75%;width:4px;height:4px;animation-duration:10s;animation-delay:2.5s"></div>
+    <div class="particle" style="left:85%;width:3px;height:3px;animation-duration:12s;animation-delay:0.8s"></div>
+    <div class="particle" style="left:95%;width:4px;height:4px;animation-duration:11s;animation-delay:3.5s"></div>
+
+    <div class="login-container">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logos">
+            <img src="banner_spmb.png" alt="Banner SPMB NTB" style="width:100%;max-width:480px;border-radius:12px;margin-bottom:12px;position:relative;z-index:2;box-shadow:0 4px 20px rgba(0,0,0,.2)">
+          </div>
+          <h1 class="login-title">Daftar Ulang <span>SPMB</span></h1>
+          <h2 class="login-school">SMA Negeri 4 Mataram</h2>
+          <p class="login-year">Tahun Pelajaran 2026/2027</p>
+        </div>
+        <div class="login-body">
+          <div class="login-info">
+            <span>🔐</span>
+            <p><strong>Admin:</strong> gunakan username & password admin.<br><strong>Siswa:</strong> gunakan NISN sebagai username & password.</p>
+          </div>
+          <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="login-field">
+              <label for="loginUser">Username / NISN <span class="required">*</span></label>
+              <input type="text" id="loginUser" placeholder="Masukkan username atau NISN" required autocomplete="username">
+              <div class="login-error" id="loginUserError"></div>
+            </div>
+            <div class="login-field">
+              <label for="loginPass">Password <span class="required">*</span></label>
+              <input type="password" id="loginPass" placeholder="Masukkan password" required autocomplete="current-password">
+              <div class="login-error" id="loginPassError"></div>
+            </div>
+            <div class="remember-me">
+              <input type="checkbox" id="rememberMe">
+              <label for="rememberMe">🔑 Ingat Username</label>
+            </div>
+            <button type="submit" class="btn-login" id="btnLogin">
+              <span class="btn-text">🚀 Masuk</span>
+              <div class="spinner"></div>
+            </button>
+          </form>
+        </div>
+        <div class="login-footer">
+          <p>© 2026 SMAN 4 Mataram — Dinas Dikpora Provinsi NTB</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN DASHBOARD ========== -->
+  <div id="adminDashboard" class="dashboard" style="display:none;">
+    <aside class="sidebar" id="adminSidebar">
+      <div class="sidebar-header">
+        <img src="avatar_admin.png" alt="Admin" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.3);margin-bottom:8px">
+        <h3>SPMB Admin</h3>
+        <p class="sidebar-user" id="adminName">Administrator</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="stats" onclick="showAdminPage('stats',this)">
+          <span class="nav-icon">📊</span> Statistik
+        </a>
+        <div class="nav-divider">Data Per Jalur</div>
+        <a href="#" class="nav-item" data-page="jalur-domisili" onclick="showAdminPage('jalur-Domisili',this)">
+          <span class="nav-icon">📍</span> Domisili
+        </a>
+        <a href="#" class="nav-item" data-page="jalur-afirmasi" onclick="showAdminPage('jalur-Afirmasi',this)">
+          <span class="nav-icon">💚</span> Afirmasi
+        </a>
+        <a href="#" class="nav-item" data-page="jalur-prestasi" onclick="showAdminPage('jalur-Prestasi',this)">
+          <span class="nav-icon">🏆</span> Prestasi
+        </a>
+        <a href="#" class="nav-item" data-page="jalur-pindah" onclick="showAdminPage('jalur-Perpindahan Tugas Orang Tua',this)">
+          <span class="nav-icon">🔄</span> Perpindahan
+        </a>
+
+        <div class="nav-divider">Cetak</div>
+        <a href="#" class="nav-item" onclick="showAdminPage('cetak',this)">
+          <span class="nav-icon">🖨️</span> Cetak Per Jalur
+        </a>
+        <div class="nav-divider">Pengaturan</div>
+        <a href="#" class="nav-item" onclick="showAdminPage('users',this)">
+          <span class="nav-icon">👥</span> Kelola User
+        </a>
+        <a href="#" class="nav-item" onclick="showAdminPage('password',this)">
+          <span class="nav-icon">🔐</span> Ubah Password
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="handleLogout()">🚪 Keluar</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="adminOverlay" onclick="toggleSidebar('adminSidebar')"></div>
+    <main class="dashboard-main">
+      <div class="topbar">
+        <button class="topbar-toggle" onclick="toggleSidebar('adminSidebar')" aria-label="Toggle sidebar">☰</button>
+        <h2 class="topbar-title" id="adminPageTitle">📊 Statistik Daftar Ulang</h2>
+        <div class="topbar-right">
+          <label class="dark-mode-switch" title="Dark Mode">
+            <input type="checkbox" id="darkModeToggleAdmin" onchange="toggleDarkMode()">
+            <span class="switch-track"><span class="switch-thumb">🌙</span></span>
+          </label>
+          <span class="topbar-badge">Admin</span>
+        </div>
+      </div>
+      <div class="dashboard-content" id="adminContent">
+        <!-- Content loaded dynamically by JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== STUDENT DASHBOARD ========== -->
+  <div id="studentDashboard" class="dashboard" style="display:none;">
+    <aside class="sidebar sidebar-student" id="studentSidebar">
+      <div class="sidebar-header">
+        <img id="studentAvatar" src="avatar_male.png" alt="Avatar" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.3);margin-bottom:8px">
+        <h3>SPMB Siswa</h3>
+        <p class="sidebar-user" id="studentName">-</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" onclick="showStudentPage('register',this)">
+          <span class="nav-icon">📝</span> Daftar Ulang
+        </a>
+        <a href="#" class="nav-item" onclick="showStudentPage('mydata',this)">
+          <span class="nav-icon">📄</span> Data Saya
+        </a>
+        <a href="#" class="nav-item" onclick="showStudentPage('editdata',this)">
+          <span class="nav-icon">✏️</span> Edit Data
+        </a>
+        <a href="#" class="nav-item" onclick="showStudentPage('cetak',this)">
+          <span class="nav-icon">🎫</span> Cetak Bukti
+        </a>
+        <div class="nav-divider">Pengaturan</div>
+        <a href="#" class="nav-item" onclick="showStudentPage('password',this)">
+          <span class="nav-icon">🔐</span> Ubah Password
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="handleLogout()">🚪 Keluar</button>
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="studentOverlay" onclick="toggleSidebar('studentSidebar')"></div>
+    <main class="dashboard-main">
+      <div class="topbar">
+        <button class="topbar-toggle" onclick="toggleSidebar('studentSidebar')" aria-label="Toggle sidebar">
+          ☰
+        </button>
+        <h2 class="topbar-title" id="studentPageTitle">📝 Form Daftar Ulang</h2>
+        <div class="topbar-right">
+          <label class="dark-mode-switch" title="Dark Mode">
+            <input type="checkbox" id="darkModeToggleStudent" onchange="toggleDarkMode()">
+            <span class="switch-track"><span class="switch-thumb">🌙</span></span>
+          </label>
+          <span class="topbar-badge badge-student">Siswa</span>
+        </div>
+      </div>
+      <div class="dashboard-content" id="studentContent">
+        <!-- Content loaded dynamically by JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== SUCCESS MODAL ========== -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="success-icon">✅</div>
+      <h3>Pendaftaran Berhasil!</h3>
+      <p>Data daftar ulang telah tersimpan.</p>
+      <div class="detail-box">
+        <div class="detail-row"><span class="detail-label">No. Urut</span><span class="detail-value" id="modalNo">-</span></div>
+        <div class="detail-row"><span class="detail-label">Nama</span><span class="detail-value" id="modalNama">-</span></div>
+        <div class="detail-row"><span class="detail-label">Waktu</span><span class="detail-value" id="modalTime">-</span></div>
+      </div>
+      <button class="btn-close-modal" onclick="closeModal()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- ========== CONFIRM MODAL ========== -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="success-icon" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2);">⚠️</div>
+      <h3 id="confirmTitle" style="color:#e65100;">Konfirmasi</h3>
+      <p id="confirmMsg">Apakah Anda yakin?</p>
+      <div style="display:flex;gap:12px;margin-top:20px;justify-content:center;">
+        <button class="btn-close-modal" style="background:#b0bec5;" onclick="closeConfirm()">Batal</button>
+        <button class="btn-close-modal" style="background:linear-gradient(135deg,#c62828,#ef5350);" id="confirmOkBtn" onclick="confirmAction()">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
