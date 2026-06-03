@@ -1,0 +1,2 @@
+# smanca
+SPMB2026
