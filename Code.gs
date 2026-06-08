@@ -469,6 +469,8 @@ function handleImportStudents(data) {
   data.students.forEach(function(s) {
     if (!s.nisn || !s.nama) { skipped++; return; }
     var nisn = s.nisn.toString().trim();
+    // Pad leading zeros for NISN that lost them (e.g. Excel treats as number)
+    if (/^\d+$/.test(nisn) && nisn.length < 10) nisn = nisn.padStart(10, '0');
     if (!/^\d{10}$/.test(nisn)) { errors.push(nisn + ' (format salah)'); return; }
     if (findUser(nisn)) { skipped++; return; }
     createStudentAccount(nisn, s.nama.trim(), jalur);

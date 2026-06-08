@@ -501,14 +501,14 @@ function previewFile(input) {
     try {
       if (ext === 'csv' || ext === 'txt') {
         const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-        lines.forEach(line => { const p = line.split(/[,;\t]/); if (p.length >= 2) csvData.push({ nisn: p[0].trim(), nama: p[1].trim() }); });
+        lines.forEach(line => { const p = line.split(/[,;\t]/); if (p.length >= 2) csvData.push({ nisn: p[0].trim().padStart(10, '0'), nama: p[1].trim() }); });
       } else {
         if (!window.XLSX) { showToast('Library Excel belum dimuat', 'error'); return; }
         const data = new Uint8Array(e.target.result);
         const wb = XLSX.read(data, { type: 'array' });
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-        rows.forEach(r => { if (r.length >= 2 && r[0]) csvData.push({ nisn: r[0].toString().trim(), nama: r[1].toString().trim() }); });
+        rows.forEach(r => { if (r.length >= 2 && r[0]) csvData.push({ nisn: r[0].toString().trim().padStart(10, '0'), nama: r[1].toString().trim() }); });
       }
       if (csvData.length && (csvData[0].nisn.toLowerCase() === 'nisn' || csvData[0].nisn.toLowerCase() === 'no')) csvData.shift();
       if (!csvData.length) { pv.innerHTML = '<p style="color:var(--error);font-size:.82rem">Tidak ada data valid</p>'; btn.disabled = true; return; }
