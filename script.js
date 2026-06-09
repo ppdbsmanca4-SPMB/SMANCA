@@ -68,12 +68,13 @@ function showProgress() { const b = document.getElementById('progressBar'); if (
 function hideProgress() { const b = document.getElementById('progressBar'); if (!b) return; b.style.transition = 'width .3s ease'; b.style.width = '100%'; setTimeout(() => { b.style.transition = 'none'; b.style.width = '0'; }, 350); }
 
 // === API (with rate limiting & error handling) ===
-async function api(data) {
+async function api(data, timeoutMs) {
   if (!rateLimiter.check()) throw new Error('Rate limited');
   resetSession(); showProgress();
+  const ms = timeoutMs || 30000;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30000); // 30s timeout
+    const timeout = setTimeout(() => controller.abort(), ms);
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(data), signal: controller.signal });
     clearTimeout(timeout);
     const j = await r.json(); hideProgress(); return j;
@@ -644,16 +645,40 @@ function handlePhoto(inp) {
   const f = inp.files[0];
   if (f.size > 5 * 1024 * 1024) { showToast('Ukuran foto maksimal 5MB', 'error'); return; }
   if (!f.type.startsWith('image/')) { showToast('File harus berupa gambar', 'error'); return; }
-  const r = new FileReader();
-  r.onload = e => {
-    photoBase64 = e.target.result;
+  // Compress foto sebelum upload: resize ke max 800x800, JPEG quality 0.6
+  compressImage(f, 800, 0.6, function(compressedBase64, sizeKB) {
+    photoBase64 = compressedBase64;
     document.getElementById('photoUploadArea').classList.add('has-photo');
     document.getElementById('photoPlaceholder').style.display = 'none';
     document.getElementById('photoPreview').style.display = 'flex';
     document.getElementById('previewImg').src = photoBase64;
-    document.getElementById('photoInfo').textContent = f.name + ' (' + Math.round(f.size / 1024) + 'KB)';
+    document.getElementById('photoInfo').textContent = f.name + ' (dikompresi: ' + sizeKB + 'KB)';
+  });
+}
+
+function compressImage(file, maxSize, quality, callback) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      // Resize jika lebih besar dari maxSize
+      if (w > maxSize || h > maxSize) {
+        if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
+        else { w = Math.round(w * maxSize / h); h = maxSize; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL('image/jpeg', quality);
+      const sizeKB = Math.round(compressed.length * 3 / 4 / 1024);
+      callback(compressed, sizeKB);
+    };
+    img.src = e.target.result;
   };
-  r.readAsDataURL(f);
+  reader.readAsDataURL(file);
 }
 
 function rmPhoto() {
@@ -687,7 +712,7 @@ async function submitReg(e) {
   const hid = document.getElementById('jalurDaftarHidden');
   if (hid) fd.jalurDaftar = hid.value;
   try {
-    const res = await api(fd);
+    const res = await api(fd, 120000); // 120 detik timeout untuk upload foto
     if (res.status === 'success') {
       document.getElementById('modalNo').textContent = res.data.noPendaftaran;
       document.getElementById('modalNama').textContent = res.data.nama;
