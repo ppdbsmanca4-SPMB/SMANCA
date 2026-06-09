@@ -624,10 +624,10 @@ function renderRegForm(c) {
     <div class="form-group"><label>Jalur Daftar <span class="required">*</span></label><select id="jalurDaftar" required ${currentUser.jalur ? 'disabled' : ''}><option value="">-- Pilih --</option><option ${currentUser.jalur === 'Domisili' ? 'selected' : ''}>Domisili</option><option ${currentUser.jalur === 'Afirmasi' ? 'selected' : ''}>Afirmasi</option><option ${currentUser.jalur === 'Prestasi' ? 'selected' : ''}>Prestasi</option><option ${currentUser.jalur === 'Perpindahan Tugas Orang Tua' ? 'selected' : ''}>Perpindahan Tugas Orang Tua</option></select>${currentUser.jalur ? '<input type="hidden" id="jalurDaftarHidden" value="' + esc(currentUser.jalur) + '">' : ''}</div>
     <div class="form-group"><label>Tanggal Daftar Ulang</label><input type="date" id="tanggalDaftarUlang"></div>
   </div></div>
-  <div class="form-section"><div class="section-header"><div class="section-icon purple">📷</div><div><div class="section-title">Pas Foto 3x4</div><div class="section-subtitle">Latar belakang merah, maks 5MB</div></div></div>
+  <div class="form-section"><div class="section-header"><div class="section-icon purple">📷</div><div><div class="section-title">Pas Foto 3x4</div><div class="section-subtitle">Latar belakang merah, maks 500KB</div></div></div>
     <div class="photo-upload-area" id="photoUploadArea" onclick="document.getElementById('photoInput').click()">
       <input type="file" id="photoInput" accept="image/*" hidden onchange="handlePhoto(this)">
-      <div id="photoPlaceholder"><div class="photo-upload-icon">📸</div><div class="photo-upload-text"><h4>Klik untuk upload foto</h4><p>JPG/PNG • Maks 5MB</p></div></div>
+      <div id="photoPlaceholder"><div class="photo-upload-icon">📸</div><div class="photo-upload-text"><h4>Klik untuk upload foto</h4><p>JPG/PNG • Maks 500KB (otomatis dikompresi)</p></div></div>
       <div class="photo-preview" id="photoPreview"><img id="previewImg" src=""><span class="photo-info" id="photoInfo"></span><button type="button" class="photo-remove" onclick="event.stopPropagation();rmPhoto()">✕ Hapus</button></div>
     </div>
   </div>
@@ -643,38 +643,59 @@ function renderRegForm(c) {
 function handlePhoto(inp) {
   if (!inp.files.length) return;
   const f = inp.files[0];
-  if (f.size > 5 * 1024 * 1024) { showToast('Ukuran foto maksimal 5MB', 'error'); return; }
   if (!f.type.startsWith('image/')) { showToast('File harus berupa gambar', 'error'); return; }
-  // Compress foto sebelum upload: resize ke max 800x800, JPEG quality 0.6
-  compressImage(f, 800, 0.6, function(compressedBase64, sizeKB) {
+  // Compress foto otomatis agar hasil akhir ≤ 500KB
+  showToast('Mengompresi foto...', 'success');
+  compressImage(f, 500, function(compressedBase64, sizeKB) {
+    if (sizeKB > 500) {
+      showToast('Foto gagal dikompresi ke bawah 500KB (' + sizeKB + 'KB). Gunakan foto yang lebih kecil.', 'error');
+      return;
+    }
     photoBase64 = compressedBase64;
     document.getElementById('photoUploadArea').classList.add('has-photo');
     document.getElementById('photoPlaceholder').style.display = 'none';
     document.getElementById('photoPreview').style.display = 'flex';
     document.getElementById('previewImg').src = photoBase64;
-    document.getElementById('photoInfo').textContent = f.name + ' (dikompresi: ' + sizeKB + 'KB)';
+    document.getElementById('photoInfo').textContent = f.name + ' (' + sizeKB + 'KB)';
+    showToast('Foto berhasil dikompresi: ' + sizeKB + 'KB', 'success');
   });
 }
 
-function compressImage(file, maxSize, quality, callback) {
+function compressImage(file, maxKB, callback) {
   const reader = new FileReader();
   reader.onload = function(e) {
     const img = new Image();
     img.onload = function() {
       const canvas = document.createElement('canvas');
-      let w = img.width, h = img.height;
-      // Resize jika lebih besar dari maxSize
-      if (w > maxSize || h > maxSize) {
-        if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
-        else { w = Math.round(w * maxSize / h); h = maxSize; }
+      // Mulai dari max 600px, turunkan jika perlu
+      var maxDim = 600;
+      var quality = 0.7;
+      var attempts = 0;
+      
+      function tryCompress() {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', quality);
+        const sizeKB = Math.round(compressed.length * 3 / 4 / 1024);
+        
+        if (sizeKB > maxKB && attempts < 5) {
+          // Turunkan quality dan/atau dimensi
+          attempts++;
+          quality = Math.max(0.2, quality - 0.15);
+          maxDim = Math.max(300, maxDim - 80);
+          tryCompress();
+        } else {
+          callback(compressed, sizeKB);
+        }
       }
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      const compressed = canvas.toDataURL('image/jpeg', quality);
-      const sizeKB = Math.round(compressed.length * 3 / 4 / 1024);
-      callback(compressed, sizeKB);
+      tryCompress();
     };
     img.src = e.target.result;
   };
